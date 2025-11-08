@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sons Of Gods - Guia Interativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 
+      Chosen Palette: Calm Neutral (White, Gray-100) with Deep Blue accent
+      Application Structure Plan: O PDF original é um documento de referência denso. Uma leitura linear é ineficiente. A melhor estrutura é um painel de controle (SPA) com abas temáticas que permite ao usuário consultar informações específicas rapidamente. As 4 abas principais (Terminologia, Escalas de Poder, Progressão, Regras de Combate) agrupam logicamente os conceitos. A interatividade principal é focada na aba 'Progressão', onde uma lista estática de 10+ páginas é transformada em um banco de dados filtrável por JS, permitindo ao usuário pesquisar por nível (ex: "1000") ou recompensa (ex: "Trama"), o que é uma melhoria de usabilidade fundamental em relação ao original.
+      Visualization & Content Choices: O relatório é 100% textual (regras, definições, listas). Não há dados quantitativos para plotar. Portanto, o uso de bibliotecas de gráficos (Chart.js, Plotly) não é aplicável nem benéfico. A melhor "visualização" para esses dados é através de 1) Tabelas comparativas (para 'Escalas de Poder') e 2) Listas filtráveis por JS (para 'Progressão por Nível'). Estas escolhas arquiteturais traduzem o texto denso em ferramentas interativas e úteis.
+      CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: #1e3a8a; /* bg-blue-800 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .tab-button:not(.active):hover {
+            background-color: #dbeafe; /* bg-blue-100 */
+        }
+        .sub-tab-button {
+            transition: all 0.3s ease;
+            border: 1px solid #d1d5db; /* border-gray-300 */
+        }
+        .sub-tab-button.active {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            border-color: #3b82f6; /* border-blue-500 */
+        }
+        .sub-tab-button:not(.active):hover {
+            background-color: #eff6ff; /* bg-blue-50 */
+        }
+        .content-section, .sub-content-section {
+            display: none;
+        }
+        .content-section.active, .sub-content-section.active {
+            display: block;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 24px;
+        }
+        .level-card {
+            border-left: 4px solid #3b82f6; /* border-blue-500 */
+        }
+        .level-card-god {
+            border-left: 4px solid #f59e0b; /* border-yellow-500 */
+        }
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #3b82f6; /* focus:ring-blue-500 */
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- === Cabeçalho === -->
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4">
+            <h1 class="text-3xl font-bold text-blue-800">Guia Interativo: Sons Of Gods</h1>
+            <p class="text-gray-600">Um painel de consulta para as mecânicas centrais do universo.</p>
+        </div>
+    </header>
+
+    <!-- === Navegação Principal (Abas) === -->
+    <nav class="container mx-auto px-4 py-4 flex flex-wrap gap-2" id="main-nav">
+        <button class="tab-button active font-semibold py-2 px-4 rounded-full" data-target="tab-terminology">
+            Terminologia e Conceitos
+        </button>
+        <button class="tab-button font-semibold py-2 px-4 rounded-full" data-target="tab-scales">
+            Escalas de Poder
+        </button>
+        <button class="tab-button font-semibold py-2 px-4 rounded-full" data-target="tab-progression">
+            Progressão por Nível
+        </button>
+        <button class="tab-button font-semibold py-2 px-4 rounded-full" data-target="tab-rules">
+            Regras de Combate
+        </button>
+    </nav>
+
+    <!-- === Conteúdo Principal === -->
+    <main class="container mx-auto px-4 py-6">
+
+        <!-- ======================================= -->
+        <!-- ABA 1: Terminologia e Conceitos         -->
+        <!-- ======================================= -->
+        <section id="tab-terminology" class="content-section active space-y-6">
+            <div class="card">
+                <p class="text-lg text-gray-700">
+                    Explore as definições fundamentais do universo "Sons Of Gods". Esta seção agrupa os conceitos-chave de existência, os diferentes tipos de energia divina e as regras que definem a vida e a morte. Use as abas abaixo para navegar entre as categorias.
+                </p>
+            </div>
+
+            <!-- Sub-Navegação -->
+            <div class="flex flex-wrap gap-2" data-subnav-container>
+                <button class="sub-tab-button active py-1 px-3 rounded-md text-sm font-medium" data-subtarget="sub-terminology-core">Conceitos Chave</button>
+                <button class="sub-tab-button py-1 px-3 rounded-md text-sm font-medium" data-subtarget="sub-terminology-energy">Tipos de Energia</button>
+                <button class="sub-tab-button py-1 px-3 rounded-md text-sm font-medium" data-subtarget="sub-terminology-death">Morte e Apagamento</button>
+            </div>
+
+            <!-- Sub-Conteúdo: Conceitos Chave -->
+            <div id="sub-terminology-core" class="sub-content-section active grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Existencial</h3>
+                    <p>Afeta corpo e alma. Ex: Congelamento que afeta o plano espiritual.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Esgotamento Energético</h3>
+                    <p>Exaustão da energia divina pelo uso intenso de poderes, podendo causar paralisia ou coma.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Oscilação Existencial</h3>
+                    <p>Instabilidade na existência de um ser (por dano ou uso de poder), fazendo-o vagar entre existir e ser apagado.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Sequelas Existenciais</h3>
+                    <p>Danos permanentes na existência, incuráveis. Retornam mesmo se o ser for recriado.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Feridas Enraizadas</h3>
+                    <p>Versão inferior das "sequelas". Danos profundos, mas que se desfazem naturalmente com o tempo.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Resistência vs Imunidade</h3>
+                    <p><strong>Resistência:</strong> Reduz efeitos (Baixa: 20%, Média: 50%, Alta: 70%).</p>
+                    <p><strong>Imunidade Comum:</strong> Não recebe dano de um tipo de ataque.</p>
+                    <p><strong>Imunidade Absoluta:</strong> Nível superior, inquebrável por meios normais (nem mesmo por "Poder Absoluto" comum).</p>
+                </div>
+            </div>
+
+            <!-- Sub-Conteúdo: Tipos de Energia -->
+            <div id="sub-terminology-energy" class="sub-content-section grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Enérgeia Comum</h3>
+                    <p>Usada por qualquer um (ex: humanos). Aparência transparente ou variável.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Enérgeia Celeste</h3>
+                    <p>Usada por seres celestes (Anjos, Santos). Superior à normal. Aura branca ou cinza.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Energia Demoníaca</h3>
+                    <p>Usada por seres malignos (Demônios). Aura negra, roxa ou vermelha.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Energia Caótica</h3>
+                    <p>Super rara (Tehom, Morte). Quase inexplicável. Pode apagar seres mais fracos que tentam manipulá-la.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Energia Pagã</h3>
+                    <p>Usada por seres pagãos (Zeus, Odin, Atena). Aura verde ou azul marinho.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Energia Híbrida</h3>
+                    <p>Mistura de dois tipos (ex: Semi-Divindades = Comum + Pagã).</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Energia Alien</h3>
+                    <p>Usada por seres de outros mundos. Aura roxa ou azul escuro.</p>
+                </div>
+            </div>
+            
+            <!-- Sub-Conteúdo: Morte e Apagamento -->
+            <div id="sub-terminology-death" class="sub-content-section grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Morte</h3>
+                    <p>Fim do organismo. A alma vai para um local de descanso. Ao ressuscitar, a alma é "puxada" de volta e não se lembra do descanso.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Apagamento da Existência</h3>
+                    <p>Corpo e alma são destruídos. A "essência" vai para o "Reino do Sofrimento". Ao ser recriado, a essência é puxada de volta sem memórias.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Aniquilação Existencial</h3>
+                    <p>Nível superior de apagamento. Ninguém pode trazer o ser de volta. A essência vai para o aniquilador.</p>
+                </div>
+                <div class="card space-y-2">
+                    <h3 class="font-bold text-lg text-blue-700">Obliteração Existencial</h3>
+                    <p>Nível supremo. A "essência" deixa de existir. O ser é apagado de todas as linhas temporais e esquecido por todos (exceto o obliterador).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================= -->
+        <!-- ABA 2: Escalas de Poder                 -->
+        <!-- ======================================= -->
+        <section id="tab-scales" class="content-section space-y-6">
+            <div class="card">
+                <p class="text-lg text-gray-700">
+                    As "Escalas de Poder" (Semi Absoluto, Absoluto, etc.) são um sistema central que define como os poderes evoluem. Elas afetam diferentes tipos de habilidades de maneiras distintas. Esta seção compara os bônus concedidos por cada escala aos três principais tipos de poder: Intracorporais, Manipuladores e Criativos.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Coluna 1: Intracorporais -->
+                <div class="card space-y-4">
+                    <h2 class="text-2xl font-bold text-blue-800 border-b pb-2">Intracorporais</h2>
+                    <p class="text-sm text-gray-600">Poderes que afetam o próprio corpo (Ex: Super Força, Regeneração).</p>
+                    <div class="space-y-3">
+                        <p><strong>Semi Absoluto:</strong> +1 "+" no atributo.</p>
+                        <p><strong>Absoluto:</strong> +2 "+" no atributo. Pode interagir com intangível material.</p>
+                        <p><strong>Super Absoluto:</strong> +3 "+" no atributo. Interação física e existencial.</p>
+                        <p><strong>Quase Onipotente:</strong> +4 "+" no atributo.</p>
+                        <p><strong>Pseudo-Onipotente:</strong> +5 "+" no atributo.</p>
+                    </div>
+                </div>
+
+                <!-- Coluna 2: Manipuladores -->
+                <div class="card space-y-4">
+                    <h2 class="text-2xl font-bold text-blue-800 border-b pb-2">Manipuladores</h2>
+                    <p class="text-sm text-gray-600">Poderes que influenciam algo pré-existente (Ex: Manipulação de Fogo).</p>
+                    <div class="space-y-3">
+                        <p><strong>Semi Absoluto:</strong> Controle molecular. Vel. Ataque x2. Potência +1 "+".</p>
+                        <p><strong>Absoluto:</strong> Controle atômico. Vel. Ataque x3. Potência +2 "+".</p>
+                        <p><strong>Super Absoluto:</strong> Controle macroquântico. Vel. Ataque x4. Potência +3 "+".</p>
+                        <p><strong>Quase Onipotente:</strong> Alcance existencial. Vel. Ataque x5. Potência +4 "+".</p>
+                        <p><strong>Pseudo-Onipotente:</strong> Vel. Ataque x6. Potência +5 "+".</p>
+                    </div>
+                </div>
+
+                <!-- Coluna 3: Criativos/Geradores -->
+                <div class="card space-y-4">
+                    <h2 class="text-2xl font-bold text-blue-800 border-b pb-2">Criativos / Geradores</h2>
+                    <p class="text-sm text-gray-600">Poderes que manifestam coisas (Ex: Criação de Gelo).</p>
+                    <div class="space-y-3">
+                        <p><strong>Semi Absoluto:</strong> Criação molecular. Vel. Ataque x2. Potência +1 "+".</p>
+                        <p><strong>Absoluto:</strong> Criação atômica. Vel. Ataque x3. Potência +2 "+".</p>
+                        <p><strong>Super Absoluto:</strong> Criação macroquântica. Vel. Ataque x4. Potência +3 "+".</p>
+                        <p><strong>Quase Onipotente:</strong> Criação existencial. Vel. Ataque x5. Potência +4 "+".</p>
+                        <p><strong>Pseudo-Onipotente:</strong> Vel. Ataque x6. Potência +5 "+".</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================= -->
+        <!-- ABA 3: Progressão por Nível             -->
+        <!-- ======================================= -->
+        <section id="tab-progression" class="content-section space-y-6">
+            <div class="card">
+                <p class="text-lg text-gray-700">
+                    A jornada de um Semi-Deus a um Deus é longa. Esta ferramenta permite filtrar e pesquisar instantaneamente todas as recompensas de nível documentadas. Digite um nível (ex: "500") ou uma palavra-chave (ex: "Trama" ou "Transformação") para encontrar o que procura.
+                </p>
+                
+                <div class="mt-4">
+                    <input type="text" id="level-search-input" placeholder="Pesquisar por nível ou recompensa (ex: 1000)" class="w-full p-3 border border-gray-300 rounded-lg text-lg">
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <button id="filter-all" class="sub-tab-button active py-1 px-3 rounded-md text-sm font-medium">Todos os Níveis</button>
+                    <button id="filter-semi-deus" class="sub-tab-button py-1 px-3 rounded-md text-sm font-medium">Semi-Deus (1-2000)</button>
+                    <button id="filter-deus" class="sub-tab-button py-1 px-3 rounded-md text-sm font-medium">Deus (2000+)</button>
+                </div>
+            </div>
+
+            <!-- Lista de Progressão (Gerada por JS) -->
+            <div id="progression-list" class="space-y-4">
+                <!-- O JS irá popular esta área -->
+            </div>
+            <div id="progression-no-results" class="card text-center text-gray-500" style="display: none;">
+                <p>Nenhum resultado encontrado para sua busca.</p>
+            </div>
+        </section>
+
+        <!-- ======================================= -->
+        <!-- ABA 4: Regras de Combate                -->
+        <!-- ======================================= -->
+        <section id="tab-rules" class="content-section space-y-6">
+            <div class="card">
+                <p class="text-lg text-gray-700">
+                    Consulte as regras essenciais de combate, incluindo o uso de transformações e as hierarquias de Velocidade e Potência de Ataque. Esta seção serve como uma referência rápida para entender os limites e capacidades em batalha.
+                </p>
+            </div>
+
+            <!-- Sub-Navegação -->
+            <div class="flex flex-wrap gap-2" data-subnav-container>
+                <button class="sub-tab-button active py-1 px-3 rounded-md text-sm font-medium" data-subtarget="sub-rules-forms">Uso de Formas</button>
+                <button class="sub-tab-button py-1 px-3 rounded-md text-sm font-medium" data-subtarget="sub-rules-speed">Níveis de Velocidade</button>
+                <button class="sub-tab-button py-1 px-3 rounded-md text-sm font-medium" data-subtarget="sub-rules-power">Níveis de Potência</button>
+                <button class="sub-tab-button py-1 px-3 rounded-md text-sm font-medium" data-subtarget="sub-rules-scale">Escala de Poder (Equiv.)</button>
+            </div>
+
+            <!-- Sub-Conteúdo: Uso de Formas -->
+            <div id="sub-rules-forms" class="sub-content-section active card space-y-4">
+                <h2 class="text-2xl font-bold text-blue-800 border-b pb-2">Uso Coerente das Formas</h2>
+                <ul class="list-decimal list-outside space-y-3 pl-6">
+                    <li>Não é possível aumentar atributos de uma forma com poderes de progenitor.</li>
+                    <li>Usar a capacidade MÁXIMA de uma forma (ex: destruir um planeta) zera as energias e pode causar coma. Usar 50% gasta 50% da energia.</li>
+                    <li>Se os atributos naturais do personagem são maiores que os da forma, os atributos mais altos (os naturais) prevalecem.</li>
+                    <li>Não é possível usar mais de uma forma por cena. É necessária uma cena dedicada para cessar uma forma e ativar outra.</li>
+                </ul>
+                <h3 class="font-bold text-lg text-red-600">Penalidades</h3>
+                <ul class="list-disc list-outside space-y-2 pl-6">
+                    <li><strong>Velocidade Acima do Permitido:</strong> Superar a velocidade "X" de uma forma compromete a existência, auto-apagando o personagem.</li>
+                    <li><strong>Poderes Acima do Permitido:</strong> Tentar usar um poder acima do limite da forma (ou do natural) falhará e poderá causar colapso existencial.</li>
+                </ul>
+            </div>
+            
+            <!-- Sub-Conteúdo: Níveis de Velocidade -->
+            <div id="sub-rules-speed" class="sub-content-section card space-y-4">
+                <h2 class="text-2xl font-bold text-blue-800 border-b pb-2">Níveis de Velocidade</h2>
+                <p class="text-sm text-gray-600">Hierarquia de velocidade, da mais lenta à mais rápida.</p>
+                <ul class="list-disc list-outside space-y-1 pl-6 column-count-1 md:column-count-3">
+                    <li>Immobile</li>
+                    <li>Below Average Human</li>
+                    <li>Normal Human</li>
+                    <li>Athletic Human</li>
+                    <li>Peak Human</li>
+                    <li>Superhuman</li>
+                    <li>Subsonic (Mach 0.1-0.9)</li>
+                    <li>Transonic (Mach 0.9-1.1)</li>
+                    <li>Supersonic (Mach 1.1-5)</li>
+                    <li>Hypersonic (Mach 5-25)</li>
+                    <li>High Hypersonic (Mach 25-100)</li>
+                    <li>Massively Hypersonic (Mach 100-8810.2+)</li>
+                    <li>Sub-Relativistic (1%-10% SoL)</li>
+                    <li>Relativistic (10%-100% SoL)</li>
+                    <li>Speed of Light (FTL)</li>
+                    <li>FTL+ (x10-100 SoL)</li>
+                    <li>Massively FTL (x100-1000 SoL)</li>
+                    <li>Massively FTL+ (x1000+ SoL)</li>
+                    <li>Infinite Speed</li>
+                    <li>Immeasurable</li>
+                </ul>
+            </div>
+
+            <!-- Sub-Conteúdo: Níveis de Potência -->
+            <div id="sub-rules-power" class="sub-content-section card space-y-4">
+                <h2 class="text-2xl font-bold text-blue-800 border-b pb-2">Níveis de Potência de Ataque</h2>
+                <p class="text-sm text-gray-600">Hierarquia de capacidade destrutiva.</p>
+                <ul class="list-disc list-outside space-y-1 pl-6 column-count-1 md:column-count-3">
+                    <li>Point / Line / Plane</li>
+                    <li>Below Average / Human / Athlete</li>
+                    <li>Street / Wall / Small Building</li>
+                    <li>Building / Large Building</li>
+                    <li>City Block / Multi-City Block</li>
+                    <li>Small Town / Town / Large Town</li>
+                    <li>Small City / City</li>
+                    <li>Mountain / Large Mountain</li>
+                    <li>Island</li>
+                    <li>Small Country / Country / Large Country</li>
+                    <li>Continent / Multi-Continent</li>
+                    <li>Moon</li>
+                    <li>Small Planet / Planet / Large Planet</li>
+                    <li>Dwarf Star / Small Star / Star / Large Star</li>
+                    <li>Solar System / Multi-Solar System</li>
+                    <li>Galaxy / Multi-Galaxy</li>
+                    <li>Galaxy Cluster / Galaxy Supercluster</li>
+                    <li>Universe / High Universe</li>
+                    <li>Low Multiverse / Multiverse / High Multiverse</li>
+                    <li>Complex Multiverse</li>
+                    <li>Hyperverse / High Hyperdiverse</li>
+                    <li>Outerverse / High Outerverse</li>
+                </ul>
+            </div>
+
+            <!-- Sub-Conteúdo: Escala de Poder (Equiv.) -->
+            <div id="sub-rules-scale" class="sub-content-section card space-y-4">
+                <h2 class="text-2xl font-bold text-blue-800 border-b pb-2">Escala de Poder (Equivalência)</h2>
+                <p class="text-sm text-gray-600">Referência rápida de equivalência de poder e potência de ataque.</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-max">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-2 text-left font-semibold">Equivalência (Exemplo)</th>
+                                <th class="p-2 text-left font-semibold">Potência de Ataque</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr><td class="p-2">Semi-Deuses (Nível 300)</td><td class="p-2">Continental</td></tr>
+                            <tr><td class="p-2">Monstro Mitológico (Medusa)</td><td class="p-2">Multi-Continent</td></tr>
+                            <tr><td class="p-2">Forma Divina (Semi-Deus)</td><td class="p-2">Moon</td></tr>
+                            <tr><td class="p-2">Angeli Creatures Dei (Nível 300)</td><td class="p-2">Planet</td></tr>
+                            <tr><td class="p-2">Deus Menor (Anfitrite)</td><td class="p-2">Dwarf Star</td></tr>
+                            <tr><td class="p-2">Deus Olimpiano (Apolo)</td><td class="p-2">Small Star</td></tr>
+                            <tr><td class="p-2">Deus Primordial (Nyx)</td><td class="p-2">Star</td></tr>
+                            <tr><td class="p-2">Demônio Primordial (Lilith)</td><td class="p-2">Large Star</td></tr>
+                            <tr><td class="p-2">Duende (Nível 300)</td><td class="p-2">Solar System</td></tr>
+                            <tr><td class="p-2">Pleiadiano</td><td class="p-2">Multi-Solar System</td></tr>
+                            <tr><td class="p-2">Anjos (Azazel)</td><td class="p-2">Galaxy</td></tr>
+                            <tr><td class="p-2">Arcanjos (Uriel)</td><td class="p-2">Multi-Galaxy</td></tr>
+                            <tr><td class="p-2">Anjos Primordiais (Gabriel)</td><td class="p-2">Multi-Galaxy</td></tr>
+                            <tr><td class="p-2">Anjos Lendários (Lúcifer)</td><td class="p-2">Multi-Galaxy</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+        
+    </main>
+
+    <script>
+        // === Lógica de Navegação (Abas) ===
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Navegação Principal
+            const mainNav = document.getElementById('main-nav');
+            const mainSections = document.querySelectorAll('.content-section');
+            
+            mainNav.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tab-button')) {
+                    const targetId = e.target.getAttribute('data-target');
+                    
+                    // Atualiza botões
+                    mainNav.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    
+                    // Atualiza conteúdo
+                    mainSections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        }
+                    });
+                }
+            });
+
+            // Navegação Secundária (Sub-abas)
+            const subNavContainers = document.querySelectorAll('[data-subnav-container]');
+            
+            subNavContainers.forEach(container => {
+                container.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('sub-tab-button')) {
+                        const targetId = e.target.getAttribute('data-subtarget');
+                        const parentSection = e.target.closest('.content-section, .sub-content-section');
+                        
+                        // Atualiza botões
+                        container.querySelectorAll('.sub-tab-button').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        
+                        // Atualiza conteúdo
+                        parentSection.querySelectorAll('.sub-content-section').forEach(section => {
+                            section.classList.remove('active');
+                            if (section.id === targetId) {
+                                section.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            });
+
+
+            // === Lógica de Filtro de Progressão ===
+
+            // Fonte de Dados: Extraído do PDF "Despertar do Semi-Deus" e "Despertar do Deus"
+            const progressionData = [
+                { level: 300, type: 'semi-deus', reward: 'Libera a Transformação Gama (Grátis)' },
+                { level: 300, type: 'semi-deus', reward: 'Personagens com mural desbloqueam o emblema "Nível 300".' },
+                { level: 300, type: 'semi-deus', reward: 'Pode ser indicado para se tornar um Rei Santo ou Lorde Infernal.' },
+                { level: 350, type: 'semi-deus', reward: 'Libera a Transformação Delta (Comprar na Loja de Diamantes.)' },
+                { level: 400, type: 'semi-deus', reward: 'Libera uma Trama Individual (Grátis)' },
+                { level: 450, type: 'semi-deus', reward: 'Poder base passivo de um monstro mitólogico (Medusa, Ciclope).' },
+                { level: 500, type: 'semi-deus', reward: 'Libera a Transformação Beta (Grátis)' },
+                { level: 500, type: 'semi-deus', reward: 'Personagens com mural desbloqueam o emblema "Nível 500".' },
+                { level: 550, type: 'semi-deus', reward: 'Libera a Transformação Zeta (Comprar no Comercial Center.)' },
+                { level: 600, type: 'semi-deus', reward: 'Libera uma Trama Individual (Grátis)' },
+                { level: 600, type: 'semi-deus', reward: 'Ganha um castelo de presente dos deuses.' },
+                { level: 600, type: 'semi-deus', reward: 'Poder base passivo de um Angeli Creatures Dei.' },
+                { level: 700, type: 'semi-deus', reward: 'Libera a Transformação Alpha' },
+                { level: 700, type: 'semi-deus', reward: 'Pode conquistar um cargo divino em alguma saga (não fixo).' },
+                { level: 800, type: 'semi-deus', reward: 'Libera uma Trama Individual (Grátis)' },
+                { level: 800, type: 'semi-deus', reward: 'Semi-Entidades: Poder base passivo de um deus primordial (Nyx, Chronos).' },
+                { level: 850, type: 'semi-deus', reward: 'Libera a Transformação Eta (Comprar na Loja de Diamantes.)' },
+                { level: 900, type: 'semi-deus', reward: 'Poder base passivo de um deus menor (Anfititre, Leto).' },
+                { level: 950, type: 'semi-deus', reward: 'Angelis Creatures Dei: Poder base passivo de um deus olimpiano (Afrodite, Apolo).' },
+                { level: 1000, type: 'semi-deus', reward: 'Liberam uma "Light Novel" (em dupla).' },
+                { level: 1000, type: 'semi-deus', reward: 'Respeito dos monstros, pode chamá-los.' },
+                { level: 1000, type: 'semi-deus', reward: 'Pode criar os poderes do cargo divino (Nível 1000-1400).' },
+                { level: 1000, type: 'semi-deus', reward: 'Transformação Ômega' },
+                { level: 1000, type: 'semi-deus', reward: 'Personagens com mural desbloqueam o emblema "Nível 1000".' },
+                { level: 1000, type: 'semi-deus', reward: 'Pode desfiliar-se do ESTADO sem consequência.' },
+                { level: 1100, type: 'semi-deus', reward: 'Herança Divina (Reinos, acesso ao Olimpo, etc).' },
+                { level: 1100, type: 'semi-deus', reward: 'Aumento de poder natural (Semi-Deus: Olimpiano, Criação Angelical: Primordial, Semi-Entidade: Demônio Primordial).' },
+                { level: 1200, type: 'semi-deus', reward: 'Liberação de Treinamento (2 novos poderes, 1 passivo, 1 ativo).' },
+                { level: 1200, type: 'semi-deus', reward: 'Respeito dos deuses, quase sempre respondem ao chamado.' },
+                { level: 1300, type: 'semi-deus', reward: 'Pode conquistar um novo cargo divino (total de 2).' },
+                { level: 1300, type: 'semi-deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 1300, type: 'semi-deus', reward: 'Aumento de poder natural (Semi-Deus: Primordial, Criação Angelical: Demônio Primordial, Semi-Entidade: Duende).' },
+                { level: 1400, type: 'semi-deus', reward: '1 Mini Saga focada no personagem (Grátis).' },
+                { level: 1400, type: 'semi-deus', reward: 'Pode criar os poderes do segundo cargo divino (Nível 1400-1800).' },
+                { level: 1500, type: 'semi-deus', reward: 'Aumento de poder natural (Semi-Deus: Demônio Primordial, Criação Angelical: Duende, Semi-Entidade: Pleiadiano).' },
+                { level: 1500, type: 'semi-deus', reward: 'Respeito dos duendes, respondem ao chamado.' },
+                { level: 1500, type: 'semi-deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 1600, type: 'semi-deus', reward: 'Treinamento Especial: Dominar uma transformação (nível anjo) sem limite de tempo.' },
+                { level: 1700, type: 'semi-deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 1700, type: 'semi-deus', reward: 'Aumento de poder natural (Semi-Deus: Duende, Criação Angelical: Pleiadiano).' },
+                { level: 1800, type: 'semi-deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 1850, type: 'semi-deus', reward: 'Fixação do primeiro cargo divino.' },
+                { level: 1900, type: 'semi-deus', reward: 'Novo treinamento divino. Aumento de poder natural (Semi-Deus: Pleiadiano).' },
+                { level: 2000, type: 'semi-deus', reward: 'Pode criar seu próprio Item Divino (equivalente ao Raio Mestre).' },
+                { level: 2000, type: 'semi-deus', reward: 'Permissão para se tornar um Capitão Titanic.' },
+                { level: 2000, type: 'semi-deus', reward: 'Libera a Transformação Épsilon (Comprar na Loja de Dracmas.)' },
+                { level: 2000, type: 'semi-deus', reward: 'O player poderá transformar o personagem em um NPC.' },
+                { level: 2000, type: 'deus', reward: 'Início do "Despertar do Deus". Limite de semi-deus ultrapassado.' },
+                { level: 2000, type: 'deus', reward: 'Filho com outra divindade já nascerá uma divindade.' },
+                { level: 2050, type: 'deus', reward: 'Os deuses lhe presenteiam com um planeta (Grátis.)' },
+                { level: 2050, type: 'deus', reward: 'Acesso livre ao planeta Kariu.' },
+                { level: 2100, type: 'deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 2100, type: 'deus', reward: 'A divindade agora poderá ter seguidores.' },
+                { level: 2150, type: 'deus', reward: 'Libera uma nova mini-saga (focada no cargo).' },
+                { level: 2200, type: 'deus', reward: 'Pode ter até três cargos divinos (segundo e terceiro não fixos).' },
+                { level: 2300, type: 'deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 2500, type: 'deus', reward: 'Fixação do segundo cargo divino.' },
+                { level: 2500, type: 'deus', reward: 'Personagens com mural desbloqueam o emblema "Nível 2500".' },
+                { level: 2550, type: 'deus', reward: 'Libera a Sexta Forma.' },
+                { level: 2550, type: 'deus', reward: 'Aumento de poder natural: Poder base de um anjo.' },
+                { level: 2600, type: 'deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 3000, type: 'deus', reward: 'Personagens com mural desbloqueam o emblema "Nível 3000".' },
+                { level: 3000, type: 'deus', reward: 'Ganha um Sistema Solar inteiro dos deuses.' },
+                { level: 3000, type: 'deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 3000, type: 'deus', reward: 'Treinamento Especial: Dominar transformação (nível arcanjo) sem limite de tempo.' },
+                { level: 3000, type: 'deus', reward: 'Acesso à Sala de Chronos: Desbloquear transformação ultra-divina (do cargo).' },
+                { level: 3000, type: 'deus', reward: 'Pode ser cotado para se tornar um General Supremo.' },
+                { level: 3100, type: 'deus', reward: 'Libera a sétima forma.' },
+                { level: 3500, type: 'deus', reward: 'Aumento de poder: Poder base de um arcanjo (Uriel, Salatiel).' },
+                { level: 3500, type: 'deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 3500, type: 'deus', reward: 'Ganha um castelo no planeta Kariu.' },
+                { level: 3550, type: 'deus', reward: 'Apto a receber convite para o CDD (Conselho Divino dos Deuses).' },
+                { level: 3800, type: 'deus', reward: 'Pode ser convidada para cargos políticos com outros Reis do Universo.' },
+                { level: 3800, type: 'deus', reward: 'Semi-Entidades: Poder base passivo de um Anjo Primordial (Gabriel, Metatron).' },
+                { level: 3850, type: 'deus', reward: 'Pode criar seu próprio Item Divino Supremo (nível Três Olhos).' },
+                { level: 4000, type: 'deus', reward: 'Treinamento Especial: Dominar transformação (nível sétima forma cósmica) sem limite.' },
+                { level: 4000, type: 'deus', reward: 'A divindade finalmente atingirá a oitava forma.' },
+                { level: 4000, type: 'deus', reward: 'Personagens com mural desbloqueam o emblema "Nível 4000".' },
+                { level: 4000, type: 'deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 4000, type: 'deus', reward: 'Conquista o poder base de anjo lendário (Lúcifer, Miguel).' },
+                { level: 4000, type: 'deus', reward: 'Filho com mortal já nascerá uma divindade.' },
+                { level: 4050, type: 'deus', reward: 'Ganha uma galáxia inteira de presente.' },
+                { level: 4500, type: 'deus', reward: 'Pode chamar a atenção dos Arcontes e receber o dom limitado do "Poder dos Arcontes".' },
+                { level: 4500, type: 'deus', reward: 'Libera 2 novos poderes (1 passivo, 1 ativo).' },
+                { level: 4500, type: 'deus', reward: 'Pode ter um quarto cargo (já fixado).' },
+                { level: 4500, type: 'deus', reward: 'A divindade finalmente atingirá a nova forma.' },
+                { level: 4550, type: 'deus', reward: 'Apto a se tornar uma Lenda Suprema.' },
+                { level: 5000, type: 'deus', reward: 'Personagens com mural desbloqueam o emblema "Nível 5000".' },
+                { level: 5000, type: 'deus', reward: 'Libera 4 novos poderes (2 passivos, 2 ativos).' },
+                { level: 5000, type: 'deus', reward: 'Libera a décima forma (poder de Entidade Cósmica).' },
+            ];
+
+            const searchInput = document.getElementById('level-search-input');
+            const listContainer = document.getElementById('progression-list');
+            const noResultsDiv = document.getElementById('progression-no-results');
+            const filterAll = document.getElementById('filter-all');
+            const filterSemiDeus = document.getElementById('filter-semi-deus');
+            const filterDeus = document.getElementById('filter-deus');
+            
+            let currentFilter = 'all';
+            let currentSearch = '';
+
+            function renderProgression() {
+                listContainer.innerHTML = '';
+                
+                const searchLower = currentSearch.toLowerCase();
+
+                const filteredData = progressionData.filter(item => {
+                    // Filtro de Categoria (all, semi-deus, deus)
+                    const categoryMatch = currentFilter === 'all' || item.type === currentFilter;
+                    
+                    // Filtro de Busca (nível ou recompensa)
+                    const searchMatch = currentSearch === '' ||
+                                        item.level.toString().includes(searchLower) ||
+                                        item.reward.toLowerCase().includes(searchLower);
+                    
+                    return categoryMatch && searchMatch;
+                });
+
+                if (filteredData.length === 0) {
+                    noResultsDiv.style.display = 'block';
+                } else {
+                    noResultsDiv.style.display = 'none';
+                    filteredData.forEach(item => {
+                        const cardClass = item.type === 'deus' ? 'level-card-god' : 'level-card';
+                        const cardHTML = `
+                            <div class="card ${cardClass}">
+                                <h3 class="font-bold text-lg text-blue-800">
+                                    Nível ${item.level} 
+                                    <span class="text-sm font-normal ${item.type === 'deus' ? 'text-yellow-600' : 'text-gray-500'}">
+                                        (${item.type === 'deus' ? 'Despertar do Deus' : 'Despertar do Semi-Deus'})
+                                    </span>
+                                </h3>
+                                <p class="text-gray-700 mt-1">${item.reward}</p>
+                            </div>
+                        `;
+                        listContainer.innerHTML += cardHTML;
+                    });
+                }
+            }
+
+            // Event Listeners para Filtros
+            searchInput.addEventListener('keyup', (e) => {
+                currentSearch = e.target.value;
+                renderProgression();
+            });
+
+            filterAll.addEventListener('click', () => {
+                currentFilter = 'all';
+                filterAll.classList.add('active');
+                filterSemiDeus.classList.remove('active');
+                filterDeus.classList.remove('active');
+                renderProgression();
+            });
+
+            filterSemiDeus.addEventListener('click', () => {
+                currentFilter = 'semi-deus';
+                filterAll.classList.remove('active');
+                filterSemiDeus.classList.add('active');
+                filterDeus.classList.remove('active');
+                renderProgression();
+            });
+
+            filterDeus.addEventListener('click', () => {
+                currentFilter = 'deus';
+                filterAll.classList.remove('active');
+                filterSemiDeus.classList.remove('active');
+                filterDeus.classList.add('active');
+                renderProgression();
+            });
+
+            // Renderização Inicial
+            renderProgression();
+
+        });
+    </script>
+</body>
+</html>
